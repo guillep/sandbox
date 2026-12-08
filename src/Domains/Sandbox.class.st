@@ -285,10 +285,17 @@ Sandbox >> readGlobalVariable: globalVariableSlot [
 ]
 
 { #category : 'writing' }
-Sandbox >> readSlot: slot on: object [
+Sandbox >> readSlot: aSlot on: anObject [
 
-	<nonDomainMediated>
-	^ slot read: object
+	<nonDomainMediated>	
+
+	| result |
+	thisProcess currentDomain: nil.
+	
+	result := aSlot read: anObject.
+	
+	thisProcess currentDomain: self.
+	^ result
 ]
 
 { #category : 'writing' }

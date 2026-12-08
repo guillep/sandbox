@@ -27,8 +27,28 @@ InstanceVariableSlot >> emitDomainMediatedReadOnClassSide: methodBuilder [
 
 { #category : '*Domain-Overrides' }
 InstanceVariableSlot >> emitDomainMediatedReadOnInstanceSide: methodBuilder [
+	
+	"thisProcess currentDomainIsDefault"
+	methodBuilder pushThisProcess.
+	methodBuilder send: #currentDomainIsDefault.
+		
+	methodBuilder jumpAheadTo: #nonDefaultDomain if: false.
+	"ifTrue: default write, then continue"
+	methodBuilder pushInstVar: index.
+	methodBuilder jumpAheadTo: #continue.
+	
+	"ifFalse: non default domain, send and continue"
+	methodBuilder jumpAheadTarget: #nonDefaultDomain.
+	
+	"thisProcess currentDomain readSlot: self on: object"
+	methodBuilder pushThisProcess.
+	methodBuilder send: #currentDomain.
+	methodBuilder pushLiteral: self.
+	methodBuilder pushReceiver.
+	methodBuilder send: #readSlot:on:.
+	methodBuilder popTop.
 
-	methodBuilder pushInstVar: index
+	methodBuilder jumpAheadTarget: #continue
 ]
 
 { #category : '*Domain-Overrides' }
