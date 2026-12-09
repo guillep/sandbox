@@ -237,6 +237,20 @@ Sandbox >> previous: aPreviousScope [
 ]
 
 { #category : 'writing' }
+Sandbox >> readArray: anArray at: index [
+
+	<nonDomainMediated>	
+
+	| result |
+	thisProcess currentDomain: nil.
+	
+	result := anArray doAt: index.
+	
+	thisProcess currentDomain: self.
+	^ result
+]
+
+{ #category : 'writing' }
 Sandbox >> readClassSlot: slot on: aClass [
 
 	<nonDomainMediated>
@@ -299,6 +313,20 @@ Sandbox >> readSlot: aSlot on: anObject [
 ]
 
 { #category : 'writing' }
+Sandbox >> replaceIn: destinationArray from: start to: stop with: replacement startingAt: repStart [
+
+	<nonDomainMediated>	
+
+	| result |
+	thisProcess currentDomain: nil.
+	
+	destinationArray doReplaceFrom: start to: stop with: replacement startingAt: repStart.
+	
+	thisProcess currentDomain: self.
+	^ result
+]
+
+{ #category : 'writing' }
 Sandbox >> shallowCopy: anObject [
 
 	<nonDomainMediated>
@@ -330,6 +358,20 @@ Sandbox >> simulateFreshClassVar: aClassSlot initialValue: aValue [
 			ifTrue: [ freshClassVars at: aClassSlot put: aValue ]
 			ifFalse: [ classInstVarInitialValues at: aClassSlot put: aValue ] ]
 				ensure: [ Processor activeProcess currentDomain: self ]
+]
+
+{ #category : 'writing' }
+Sandbox >> writeArray: anArray at: index put: value [
+
+	<nonDomainMediated>	
+
+	| result |
+	thisProcess currentDomain: nil.
+	
+	result := anArray doAt: index put: value.
+	
+	thisProcess currentDomain: self.
+	^ result
 ]
 
 { #category : 'writing' }

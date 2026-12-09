@@ -46,7 +46,6 @@ InstanceVariableSlot >> emitDomainMediatedReadOnInstanceSide: methodBuilder [
 	methodBuilder pushLiteral: self.
 	methodBuilder pushReceiver.
 	methodBuilder send: #readSlot:on:.
-	methodBuilder popTop.
 
 	methodBuilder jumpAheadTarget: #continue
 ]
