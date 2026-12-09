@@ -59,3 +59,9 @@ Object >> doShallowCopy [
 			index := index - 1].
 	^ newObject
 ]
+
+{ #category : '*Domains' }
+Object >> owner [
+	
+	^ SharingDomain ownerOf: self
+]

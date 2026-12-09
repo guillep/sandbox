@@ -1,8 +1,9 @@
 Class {
 	#name : 'Region',
-	#superclass : 'Object',
+	#superclass : 'SharingDomain',
 	#instVars : [
-		'lrc'
+		'lrc',
+		'holder'
 	],
 	#category : 'Domains',
 	#package : 'Domains'
@@ -12,6 +13,18 @@ Class {
 Region >> decrementLrc [
 
 	lrc := lrc - 1
+]
+
+{ #category : 'initialization' }
+Region >> heldObject [
+
+	^ holder key
+]
+
+{ #category : 'initialization' }
+Region >> holdOnto: anObject [
+
+	holder key: anObject
 ]
 
 { #category : 'initialization' }
@@ -27,10 +40,27 @@ Region >> initialize [
 	
 	"This guy is pointed by the bridge. Or GC'd and dies"
 	lrc := 1.
+	holder := Association new.
+	
+	SharingDomain setOwnerOf: self to: self
 ]
 
 { #category : 'initialization' }
 Region >> isOpen [
 
-	^ lrc = 1
+	^ lrc > 1
+]
+
+{ #category : 'as yet unclassified' }
+Region >> take: anObject [
+
+	"Gain ownership on the argument"	
+
+	"But only if it does not belong to a region.
+	We don't steal from other regions"
+	anObject owner class == Region
+		ifTrue: [ SharingDomainViolation signal ].
+
+	SharingDomain setOwnerOf: anObject to: self.
+	^ anObject
 ]
