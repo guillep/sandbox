@@ -1,6 +1,12 @@
 Extension { #name : 'Object' }
 
 { #category : '*Domains' }
+Object >> ___owner [
+	
+	^ SharingDomain ownerOf: self
+]
+
+{ #category : '*Domains' }
 Object >> doAt: index [
 	"Primitive. Assumes receiver is indexable. Answer the value of an
 	indexable element in the receiver. Fail if the argument index is not an

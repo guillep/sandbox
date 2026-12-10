@@ -24,10 +24,13 @@ RegionLock >> initialize [
 { #category : 'enumerating' }
 RegionLock >> waitExclusiveAccessAndDo: aClosure [
 
+	| result |
 	mutex critical: [ 
 		SharingDomain do: [ :d |
-			aClosure value: region.			
-			region isOpen ifTrue: [ SharingDomainViolation signal ]
-		]
-	]
+			result := aClosure value: region.			
+		].
+		region isOpen ifTrue: [ SharingDomainViolation  signal ].
+		result owner class == Region ifTrue: [ SharingDomainViolation signal ].
+	].
+	^ result
 ]

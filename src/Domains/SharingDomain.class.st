@@ -62,26 +62,26 @@ SharingDomain >> writeSlot: slot on: object value: newValue [
 	| oldValue |
 	
 	Processor activeProcess currentDomain: nil.
-	
+
 	"We assume this is deep immutability. cross fingers"
 	newValue isReadOnlyObject ifTrue: [
 		oldValue := slot read: object.
-		oldValue owner class == Region ifTrue: [
-			oldValue owner decrementLrc.
+		(oldValue ___owner class == Region and: [oldValue ___owner ~~ object ___owner]) ifTrue: [
+			oldValue ___owner decrementLrc.
 		].
 		slot write: newValue to: object. 
 		Processor activeProcess currentDomain: self.
 		^ newValue ].
 	
-	object owner class == Region ifFalse: [
+	object ___owner class == Region ifFalse: [
 		oldValue := slot read: object.
 		
-		newValue owner class == Region ifTrue: [
-			newValue owner incrementLrc.
+		newValue ___owner class == Region ifTrue: [
+			newValue ___owner incrementLrc.
 		].
 
-		oldValue owner class == Region ifTrue: [
-			oldValue owner decrementLrc.
+		oldValue ___owner class == Region ifTrue: [
+			oldValue ___owner decrementLrc.
 		].
 		slot write: newValue to: object.
 
@@ -89,10 +89,23 @@ SharingDomain >> writeSlot: slot on: object value: newValue [
 		^ newValue
 	].
 
-	object owner == newValue owner
-		ifTrue: [ slot write: newValue to: object. 
+	object ___owner == newValue ___owner
+		ifTrue: [
+			slot write: newValue to: object. 
 			Processor activeProcess currentDomain: self.
 			^ newValue ].
+
+	"When toying around, many objects are unmanaged, they have a nil owner.
+	This happens with objects that predate the sharing domain or were allocated before.
+	For those, we mark them as shallow immutable into the region for now."
+	(object ___owner class == Region and: [ newValue ___owner isNil ])
+		ifTrue: [ | copy |
+			copy := newValue "beShallowImmutable".
+			oldValue := slot read: object.
+			PROBLEMATICGUYS add: { object . slot. oldValue. newValue }.
+			slot write: copy to: object.
+			Processor activeProcess currentDomain: self.
+			^ copy ].
 
 	"Nope!"
 	SharingDomainViolation new

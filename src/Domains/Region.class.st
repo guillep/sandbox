@@ -12,6 +12,7 @@ Class {
 { #category : 'initialization' }
 Region >> decrementLrc [
 
+	self haltIf: [ lrc = 0 ].
 	lrc := lrc - 1
 ]
 
@@ -24,7 +25,8 @@ Region >> heldObject [
 { #category : 'initialization' }
 Region >> holdOnto: anObject [
 
-	holder key: anObject
+	holder key: anObject.
+	^ anObject
 ]
 
 { #category : 'initialization' }
@@ -58,7 +60,7 @@ Region >> take: anObject [
 
 	"But only if it does not belong to a region.
 	We don't steal from other regions"
-	anObject owner class == Region
+	anObject ___owner class == Region
 		ifTrue: [ SharingDomainViolation signal ].
 
 	SharingDomain setOwnerOf: anObject to: self.

@@ -233,6 +233,8 @@ Sandbox >> previous [
 { #category : 'accessing' }
 Sandbox >> previous: aPreviousScope [
 	
+	<nonDomainMediated>
+	
 	previous := aPreviousScope
 ]
 
